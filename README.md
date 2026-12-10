@@ -2,13 +2,19 @@
 
 The look of my Arch Linux desktop: Hyprland with the Noctalia shell. Every color comes from the current wallpaper, from the window borders to the terminal and the file manager.
 
-![Desktop with a blue wallpaper and five animated terminal windows](assets/desktop-blue.jpg)
+[![Animated wallpaper with a meadow and clouds, then five terminal windows with blurred glass on top of it](assets/live-wallpaper.webp)](assets/live-wallpaper.mp4)
+
+Video wallpapers work too. Click the preview for the [full video](assets/live-wallpaper.mp4) in 1080p.
 
 Change the wallpaper and the whole desktop changes with it:
 
-![The same desktop with a green forest wallpaper and green accent colors](assets/desktop-green.jpg)
+![Desktop with a blue wallpaper, blue accent colors and Suicune as the logo](assets/desktop-blue.jpg)
 
-![Wallpaper picker in front of a terminal and a file manager, all in purple](assets/windows-purple.jpg)
+![The same desktop with a green forest wallpaper, green accent colors and Sceptile](assets/desktop-green.jpg)
+
+![Terminal with Gengar next to a file manager, all in purple](assets/windows-purple.jpg)
+
+The Pokemon does not change by itself. `pokefetch` switches it with one command, see [Extras](#5-extras).
 
 ## What is in here
 
@@ -47,7 +53,7 @@ dotfiles
 │   ├── hypr-deco-matrix-colors colors for the matrix rain
 │   └── pokefetch               changes the fastfetch logo
 ├── shell/prompt.bash           bash prompt
-└── assets/                     screenshots
+└── assets/                     screenshots and video
 ```
 
 ## Distro-specific parts
