@@ -1,0 +1,205 @@
+# ~/.config/noctalia/config.toml
+#
+# Bar, panels, wallpaper and color generation. Noctalia reloads this file as
+# soon as it is saved.
+#
+# The settings window writes to ~/.local/state/noctalia/settings.toml, and that
+# file WINS over this one. If a change here does nothing, look there first.
+#
+# Check the file after every edit, one invalid line can reset everything to the
+# defaults:
+#
+#     noctalia config validate ~/.config/noctalia/config.toml
+
+
+# ── Shell: fonts, corners, panels ────────────────────────────────────────────
+
+[shell]
+font_family         = "Lexend"
+corner_radius_scale = 1.2   # 0 = square, 1 = default, 2 = very round
+
+# Fewer lines in the panels: no outlines around cards, buttons and inputs.
+card_borders   = false
+button_borders = false
+input_borders  = false
+
+[shell.animation]
+enabled = true
+speed   = 1.25
+
+[shell.shadow]
+direction = "down"
+alpha     = 0.45
+
+[shell.panel]
+transparency_mode = "glass"   # solid | soft | glass
+borders           = true
+shadow            = true
+
+# Panels float in the middle of the screen instead of sticking to the bar.
+launcher_placement  = "floating"
+launcher_position   = "center"
+wallpaper_placement = "floating"
+wallpaper_position  = "center"
+clipboard_placement = "floating"
+
+
+# ── Bar: floating at the top ─────────────────────────────────────────────────
+
+[bar.main]
+position           = "top"
+thickness          = 36
+background_opacity = 0.4
+shadow             = true
+reserve_space      = true
+
+# Round corners plus a gap to the screen edge make the bar float.
+radius      = 12
+margin_ends = 12
+margin_edge = 4
+
+padding        = 10
+widget_spacing = 1
+font_scale     = 1.02
+
+# Every widget sits in its own faint pill.
+capsule           = true
+capsule_fill      = "primary"
+capsule_opacity   = 0.09
+capsule_padding   = 6.0
+capsule_thickness = 0.77
+
+# Information on the left, workspaces in the middle, controls on the right.
+start = [
+    "distro-logo",
+    "launcher",
+    "wallpaper",
+    "noctalia/mpvpaper:mpvpaper",
+    "clock",
+    "cpu",
+    "ram",
+    "temp",
+    "media",
+    "h465855hgg/lyrics:lyrics",
+]
+center = ["workspaces"]
+end = [
+    "active_window",
+    "tray",
+    "notifications",
+    "input_volume",
+    "output_volume",
+    "network",
+    "bluetooth",
+    "battery",
+    "control-center",
+    "session",
+]
+
+# Clicks on an empty part of the bar
+[bar.main.dead_zone.actions]
+left  = "panel-toggle launcher"
+right = "panel-toggle control-center"
+
+[dock]
+enabled = false
+
+
+# ── Widgets ──────────────────────────────────────────────────────────────────
+
+# [ARCH] The logo file belongs to Arch's "filesystem" package. On another
+# distro, point custom_image to your own logo or remove "distro-logo" from the
+# bar above.
+[widget.distro-logo]
+type                  = "custom_button"
+custom_image          = "/usr/share/pixmaps/archlinux-logo.svg"
+custom_image_colorize = false
+tooltip               = "Arch Linux"
+
+[widget.clock]
+tooltip_format = "{:%A, %d %B %Y}"
+font_weight    = 700
+
+[widget.wallpaper]
+glyph = "terminal"
+
+[widget.workspaces]
+labels_only_when_occupied = true
+
+# Icons only, no text next to them.
+[widget.battery]
+show_label = false
+
+[widget.network]
+show_label = false
+
+[widget.input_volume]
+show_label = false
+
+[widget.output_volume]
+show_label = false
+
+# The media widget next to it already shows cover and title, so this one is
+# reduced to the current line of the lyrics.
+[widget."h465855hgg/lyrics:lyrics"]
+show_cover   = false
+scroll_mode  = "static"
+display_mode = "lyrics"
+
+
+# ── Notifications ────────────────────────────────────────────────────────────
+
+[notification]
+background_opacity = 0.85
+layer              = "top"
+
+
+# ── Wallpaper ────────────────────────────────────────────────────────────────
+
+[wallpaper]
+enabled             = true
+directory           = "~/Pictures/wallpapers"
+fill_mode           = "crop"
+transition          = ["fade", "wipe", "disc", "zoom"]
+transition_duration = 1200
+edge_smoothness     = 0.3
+
+
+# ── Colors: generated from the wallpaper ─────────────────────────────────────
+
+[theme]
+mode             = "dark"
+source           = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+# Templates write the palette into the config of other programs. This is what
+# makes window borders, terminal and file manager follow the wallpaper.
+# List all of them with:  noctalia theme --list-templates
+[theme.templates]
+enable_builtin_templates   = true
+enable_community_templates = true
+builtin_ids   = ["hyprland", "kitty", "gtk3", "gtk4", "qt", "kcolorscheme", "btop"]
+community_ids = ["discord", "neovim", "prismlauncher", "steam", "rofi", "fastfetch"]
+
+
+# ── Plugins ──────────────────────────────────────────────────────────────────
+
+[plugins]
+enabled = ["noctalia/mpvpaper", "h465855hgg/lyrics"]
+
+# Video wallpapers. With extract_last_frame the plugin saves a still image of
+# the video, so the palette can be generated from a video as well.
+[plugin_settings."noctalia/mpvpaper"]
+video_directory    = "~/Pictures/Live-Wallpapers"
+mute               = true
+hardware_decode    = true
+auto_pause         = "full"   # pause behind fullscreen windows
+extract_last_frame = true
+
+
+# ── Hooks ────────────────────────────────────────────────────────────────────
+
+# Runs after a new palette has been generated. The matrix rain reads its colors
+# only at startup, so hypr-deco restarts that one window.
+[hooks]
+colors_changed = ["~/.local/bin/hypr-deco reload-colors"]

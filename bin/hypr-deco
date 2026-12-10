@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# hypr-deco: five animated terminal windows as desktop decoration
+#
+#   hypr-deco start | stop | toggle | reload-colors
+#
+# Every program runs in its own kitty instance with its own --class. The window
+# rules in hypr/rice/deco.lua match that class and put each window in its place.
+# Without it, Hyprland would see five ordinary terminals.
+#
+# Programs that are not installed are skipped.
+
+set -u
+
+STATE="${XDG_RUNTIME_DIR:-/tmp}/hypr-deco.pids" # one "<class> <pid>" per line
+MATRIX_COLORS="${XDG_RUNTIME_DIR:-/tmp}/hypr-deco-matrix.colors"
+
+# Hyprland does not read ~/.bashrc, so ~/.local/bin may be missing from PATH.
+PATH="$HOME/.local/bin:$PATH"
+
+# start_one <program> <class> <kitty options...>
+#
+# background_opacity is 0.2 and not 0: on a fully transparent window Hyprland
+# has nothing to draw blur and shadow on, and the characters would just float
+# in the air. A hint of background turns them into frosted glass tiles.
+start_one() {
+    local program="$1" class="$2"
+    shift 2
+
+    if ! command -v "$program" >/dev/null 2>&1; then
+        echo "hypr-deco: $program not found, skipping $class" >&2
+        return 0
+    fi
+
+    kitty --class "$class" \
+          -o background_opacity=0.2 \
+          -o window_padding_width=6 \
+          -o confirm_os_window_close=0 \
+          -o enable_audio_bell=no \
+          "$@" >/dev/null 2>&1 &
+    echo "$class $!" >> "$STATE"
+}
+
+# Why neo and not cmatrix:
+#
+# cmatrix paints every cell with an explicit background color. kitty only makes
+# the default background transparent, so a cmatrix window is always an opaque
+# box, no matter what background_opacity says. neo can use the terminal's
+# default background, which keeps transparency and blur working.
+start_matrix() {
+    if command -v neo >/dev/null 2>&1; then
+        hypr-deco-matrix-colors "$MATRIX_COLORS"
+        # --colormode=32 enables the 24-bit colors from the color file.
+        start_one neo deco-matrix \
+            -e neo -C "$MATRIX_COLORS" --colormode=32 \
+                   -a --charset=katakana -f 20 -d 0.9 --noglitch
+    else
+        # Opaque, but better than an empty spot.
+        start_one cmatrix deco-matrix -e cmatrix -a -b -u 6 -C green
+    fi
+}
+
+start() {
+    stop
+    : > "$STATE"
+
+    start_matrix
+
+    # -H none leaves out the shadow of the treetop. It is drawn with cell
+    # backgrounds and looks like a pile of blocks on a transparent terminal.
+    start_one csakura deco-sakura -e csakura -t -H none -f 20 -p 4 -c sakura
+
+    start_one lavat deco-lava -e lavat -c white -s 3 -b 8
+
+    # fastfetch prints once and exits, which would close the window. The loop
+    # keeps it open and refreshes uptime and memory once a minute.
+    start_one fastfetch deco-fetch -o font_size=10 \
+        -e sh -c 'while :; do clear; fastfetch; sleep 60; done'
+
+    start_one tty-clock deco-clock -e tty-clock -c -C 6 -s -n
+}
+
+# Stops the remembered PIDs. "pkill -f" would be shorter, but its pattern also
+# matches any other process that happens to have it in its command line.
+stop() {
+    local class pid
+    [ -f "$STATE" ] || return 0
+    while read -r class pid; do
+        kill "$pid" 2>/dev/null
+    done < "$STATE"
+    rm -f "$STATE"
+}
+
+running() {
+    local class pid
+    [ -f "$STATE" ] || return 1
+    while read -r class pid; do
+        kill -0 "$pid" 2>/dev/null && return 0
+    done < "$STATE"
+    return 1
+}
+
+# Called by the Noctalia hook "colors_changed" (noctalia/config.toml).
+#
+# neo reads its color file only at startup, so this one window is restarted.
+# The other four use the terminal palette and change color by themselves.
+reload_colors() {
+    local class pid
+    running || return 0
+
+    while read -r class pid; do
+        [ "$class" = "deco-matrix" ] && kill "$pid" 2>/dev/null
+    done < "$STATE"
+
+    # Drop the old line, otherwise dead PIDs pile up with every wallpaper.
+    grep -v '^deco-matrix ' "$STATE" > "$STATE.new"
+    mv "$STATE.new" "$STATE"
+
+    start_matrix
+}
+
+case "${1:-toggle}" in
+    start)         start ;;
+    stop)          stop ;;
+    toggle)        if running; then stop; else start; fi ;;
+    reload-colors) reload_colors ;;
+    *) echo "usage: hypr-deco [start|stop|toggle|reload-colors]" >&2; exit 1 ;;
+esac

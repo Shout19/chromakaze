@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# pokefetch: changes the fastfetch logo to another Pokemon
+#
+#   pokefetch                 show the current one (runs fastfetch)
+#   pokefetch lugia           switch to Lugia
+#   pokefetch rayquaza mega   the second argument is the form
+#   pokefetch -s kyogre       shiny variant
+#   pokefetch -b rayquaza     large sprite
+#   pokefetch -r              random Pokemon
+#   pokefetch -l              list all names
+#   pokefetch -l rayquaza     list the forms of one Pokemon
+#
+# Needs a clone of https://gitlab.com/phoneybadger/pokemon-colorscripts in
+# ~/.local/share/pokemon-colorscripts, or wherever POKEMON_COLORSCRIPTS_DIR
+# points to.
+
+set -u
+
+SOURCE="${POKEMON_COLORSCRIPTS_DIR:-$HOME/.local/share/pokemon-colorscripts}"
+SCRIPT="$SOURCE/pokemon-colorscripts.py"
+JSON="$SOURCE/pokemon.json"
+
+LOGO="$HOME/.config/fastfetch/pokemon.txt"
+NAME_FILE="$HOME/.config/fastfetch/pokemon.name"
+
+# Prints the comment block at the top of this file.
+usage() {
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+}
+
+# The forms are only listed in pokemon.json, colorscripts cannot print them.
+list_forms() {
+    python3 - "$JSON" "$1" <<'PY'
+import json
+import sys
+
+path, name = sys.argv[1], sys.argv[2]
+with open(path) as f:
+    for pokemon in json.load(f):
+        if pokemon["name"] == name:
+            print(f"{name}: " + ", ".join(pokemon["forms"]))
+            break
+    else:
+        sys.exit(f"pokefetch: unknown Pokemon '{name}'")
+PY
+}
+
+extra=()
+name=""
+form=""
+random=0
+list=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -s|--shiny)  extra+=(--shiny) ;;
+        -b|--big)    extra+=(--big) ;;
+        -r|--random) random=1 ;;
+        -l|--list)   list=1 ;;
+        -h|--help)   usage; exit 0 ;;
+        -*)          echo "pokefetch: unknown option $1" >&2; usage >&2; exit 2 ;;
+        *)           if [ -z "$name" ]; then name="$1"; else form="$1"; fi ;;
+    esac
+    shift
+done
+
+# No arguments: only show, change nothing.
+if [ -z "$name" ] && [ "$random" -eq 0 ] && [ "$list" -eq 0 ]; then
+    if [ ${#extra[@]} -gt 0 ]; then
+        echo "pokefetch: -s and -b need a name or -r" >&2
+        exit 2
+    fi
+    exec fastfetch
+fi
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "pokefetch: pokemon-colorscripts not found in $SOURCE" >&2
+    exit 1
+fi
+
+if [ "$list" -eq 1 ]; then
+    if [ -n "$name" ]; then list_forms "$name"; else python3 "$SCRIPT" --list; fi
+    exit $?
+fi
+
+[ -n "$form" ] && extra+=(--form "$form")
+
+# Write to a temporary file first. If something goes wrong, for example a typo
+# in the name, the current logo stays as it is.
+tmp="$(mktemp)"
+trap 'rm -f "$tmp" "$tmp.body"' EXIT
+
+if [ "$random" -eq 1 ]; then
+    # In random mode only the title line tells which Pokemon it is, so keep it,
+    # read the name and cut it off afterwards.
+    python3 "$SCRIPT" --random "${extra[@]}" > "$tmp" 2>/dev/null
+    name="$(head -n 1 "$tmp" | sed 's/^ *//; s/ *$//')"
+    tail -n +2 "$tmp" > "$tmp.body" && mv "$tmp.body" "$tmp"
+elif ! python3 "$SCRIPT" --name "$name" --no-title "${extra[@]}" > "$tmp" 2>/dev/null; then
+    if [ -n "$form" ]; then
+        echo "pokefetch: '$name' has no form '$form'" >&2
+        list_forms "$name" >&2
+    else
+        echo "pokefetch: unknown Pokemon '$name', 'pokefetch -l' lists all names" >&2
+    fi
+    exit 1
+fi
+
+if [ ! -s "$tmp" ]; then
+    echo "pokefetch: empty output, the logo stays unchanged" >&2
+    exit 1
+fi
+
+mkdir -p "$(dirname "$LOGO")"
+cat "$tmp" > "$LOGO"
+printf '%s\n' "$name${form:+ ($form)}" > "$NAME_FILE"
+
+exec fastfetch
