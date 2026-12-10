@@ -1,6 +1,8 @@
-# dotfiles
+# chromakaze
 
-The look of my Arch Linux desktop: Hyprland with the Noctalia shell. Every color comes from the current wallpaper, from the window borders to the terminal and the file manager.
+The dotfiles behind the look of my Arch Linux desktop: Hyprland with the Noctalia shell. Every color comes from the current wallpaper, from the window borders to the terminal and the file manager.
+
+The name combines *chroma* (color) and *kaze* (風, Japanese for wind): a new wallpaper blows through and everything changes color.
 
 [![Animated wallpaper with a meadow and clouds, then five terminal windows with blurred glass on top of it](assets/live-wallpaper.webp)](assets/live-wallpaper.mp4)
 
@@ -32,7 +34,7 @@ This repository only contains what you can see. Keybinds, monitor setup, input s
 ## Structure
 
 ```text
-dotfiles
+chromakaze
 ├── config/                     goes to ~/.config
 │   ├── hypr/
 │   │   ├── rice.lua            entry point, loads the files below
@@ -101,8 +103,8 @@ Optional, everything else works without them:
 ### 2. Copy the files
 
 ```bash
-git clone https://github.com/Shout19/dotfiles.git
-cd dotfiles
+git clone https://github.com/Shout19/chromakaze.git
+cd chromakaze
 mkdir -p ~/.config ~/.local/bin
 cp -r --backup=numbered config/. ~/.config/
 cp --backup=numbered bin/* ~/.local/bin/
