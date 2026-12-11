@@ -22,7 +22,7 @@ Change the wallpaper and the whole desktop changes with it:
 
 The Pokemon does not change by itself. `pokefetch` switches it with one command, see [Extras](#5-extras).
 
-The matching boot menu, login screen and animated lock screen have their own repository: [y2k-bunny](https://github.com/Shout19/y2k-bunny).
+The matching boot menu, login screen and animated lock screen have their own repository: [bunnie-fever](https://github.com/Shout19/bunnie-fever).
 
 ## What is in here
 
