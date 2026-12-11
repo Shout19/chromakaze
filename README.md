@@ -24,6 +24,10 @@ The Pokemon does not change by itself. `pokefetch` switches it with one command,
 
 The matching boot menu, login screen and animated lock screen have their own repository: [bunnie-fever](https://github.com/Shout19/bunnie-fever).
 
+[![Blue login screen with two cartoon bunnies, chrome stars and the password box in the middle](assets/login-screen.jpg)](https://github.com/Shout19/bunnie-fever)
+
+That is my login screen, click it to get there. The bunnies belong to NewJeans and their label, this is a fan project.
+
 ## What is in here
 
 This repository only contains what you can see. Keybinds, monitor setup, input settings and autostart are personal, so they are not included. The Hyprland part is loaded with one line and leaves the rest of your own config as it is.
