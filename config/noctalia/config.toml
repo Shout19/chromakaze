@@ -1,7 +1,7 @@
 # ~/.config/noctalia/config.toml
 #
-# Bar, panels, wallpaper and color generation. Noctalia reloads this file as
-# soon as it is saved.
+# Bar, panels and color generation. Noctalia reloads this file as soon as it is
+# saved.
 #
 # The settings window writes to ~/.local/state/noctalia/settings.toml, and that
 # file WINS over this one. If a change here does nothing, look there first.
@@ -39,8 +39,6 @@ shadow            = true
 # Panels float in the middle of the screen instead of sticking to the bar.
 launcher_placement  = "floating"
 launcher_position   = "center"
-wallpaper_placement = "floating"
-wallpaper_position  = "center"
 clipboard_placement = "floating"
 
 
@@ -74,7 +72,6 @@ start = [
     "distro-logo",
     "launcher",
     "wallpaper",
-    "noctalia/mpvpaper:mpvpaper",
     "clock",
     "cpu",
     "ram",
@@ -120,8 +117,13 @@ tooltip               = "Arch Linux"
 tooltip_format = "{:%A, %d %B %Y}"
 font_weight    = 700
 
+# Opens skwd-wall instead of Noctalia's own wallpaper panel.
 [widget.wallpaper]
 glyph = "terminal"
+
+[widget.wallpaper.actions]
+left  = "exec ~/.local/bin/wallpaper-picker images"
+right = "exec ~/.local/bin/wallpaper-picker videos"
 
 [widget.workspaces]
 labels_only_when_occupied = true
@@ -156,17 +158,17 @@ layer              = "top"
 
 # ── Wallpaper ────────────────────────────────────────────────────────────────
 
+# skwd-wall draws the wallpaper, see ~/.config/skwd-wall-v2/config.json. Both at
+# once would cover each other, so it stays off here.
 [wallpaper]
-enabled             = true
-directory           = "~/Pictures/wallpapers"
-fill_mode           = "crop"
-transition          = ["fade", "wipe", "disc", "zoom"]
-transition_duration = 1200
-edge_smoothness     = 0.3
+enabled = false
 
 
 # ── Colors: generated from the wallpaper ─────────────────────────────────────
 
+# skwd-wall asks Noctalia for a palette on every wallpaper change, stores it as
+# the custom palette "skwd-wall" and switches to it. The values here only count
+# until you have picked the first wallpaper.
 [theme]
 mode             = "dark"
 source           = "wallpaper"
@@ -185,16 +187,7 @@ community_ids = ["discord", "neovim", "prismlauncher", "steam", "rofi", "fastfet
 # ── Plugins ──────────────────────────────────────────────────────────────────
 
 [plugins]
-enabled = ["noctalia/mpvpaper", "h465855hgg/lyrics"]
-
-# Video wallpapers. With extract_last_frame the plugin saves a still image of
-# the video, so the palette can be generated from a video as well.
-[plugin_settings."noctalia/mpvpaper"]
-video_directory    = "~/Pictures/Live-Wallpapers"
-mute               = true
-hardware_decode    = true
-auto_pause         = "full"   # pause behind fullscreen windows
-extract_last_frame = true
+enabled = ["h465855hgg/lyrics"]
 
 
 # ── Hooks ────────────────────────────────────────────────────────────────────

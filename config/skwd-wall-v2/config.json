@@ -1,0 +1,67 @@
+{
+  "paths": {
+    "wallpaper": "~/Pictures/wallpapers",
+    "videoWallpaper": "~/Pictures/Live-Wallpapers"
+  },
+  "library": {
+    "profiles": [
+      {
+        "id": "images",
+        "name": "Images",
+        "show": [
+          "~/Pictures/wallpapers"
+        ],
+        "hide": [
+          "~/Pictures/Live-Wallpapers"
+        ],
+        "workshop": "hide"
+      },
+      {
+        "id": "videos",
+        "name": "Videos",
+        "show": [
+          "~/Pictures/Live-Wallpapers"
+        ],
+        "hide": [
+          "~/Pictures/wallpapers"
+        ],
+        "workshop": "hide"
+      }
+    ]
+  },
+  "theme": {
+    "policy": "wallpaper",
+    "authority": "noctalia",
+    "mode": "dark",
+    "noctaliaScheme": "m3-content"
+  },
+  "noctalia": {
+    "themeMode": "keep",
+    "hoverPreview": false
+  },
+  "wallpaperMute": true,
+  "playback": {
+    "fullscreen": true
+  },
+  "paper": {
+    "wallpaperLayer": "background"
+  },
+  "lockScreens": {
+    "mode": "off"
+  },
+  "general": {
+    "notifyOnWallpaperChange": false,
+    "filterBarVisibility": "hidden"
+  },
+  "filterBar": {
+    "show": {
+      "swatch": false,
+      "arrange": false
+    }
+  },
+  "components": {
+    "wallpaperSelector": {
+      "showTypeBadges": false
+    }
+  }
+}

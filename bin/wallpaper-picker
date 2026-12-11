@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# wallpaper-picker: opens skwd-wall with only images or only videos
+#
+#   wallpaper-picker images   show ~/Pictures/wallpapers
+#   wallpaper-picker videos   show ~/Pictures/Live-Wallpapers
+#
+# Running it a second time with the same argument closes the picker again, so
+# one key is enough to open and close it. The two profiles are defined under
+# library.profiles in ~/.config/skwd-wall-v2/config.json.
+
+set -u
+
+# Prints the comment block at the top of this file.
+usage() {
+    awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+}
+
+profile="${1:-images}"
+case "$profile" in
+    images|videos) ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+# Empty when no picker is open.
+open="$(timeout 1 skwd-helm ui state 2>/dev/null | jq -r '.filter.profile // empty' 2>/dev/null)"
+if [ "$open" = "$profile" ]; then
+    exec skwd-helm ui close
+fi
+
+exec skwd-wall-v2 --profile "$profile"
