@@ -8,6 +8,10 @@ The name combines *chroma* (color) and *kaze* (風, Japanese for wind): a new wa
 
 Video wallpapers work too. Click the preview for the [full video](assets/live-wallpaper.mp4) in 1080p.
 
+One key opens the wallpaper picker, the arrow keys move through it:
+
+![Wallpaper picker as a row of slanted image slices, the selected one large in the middle](assets/wallpaper-picker.jpg)
+
 Change the wallpaper and the whole desktop changes with it:
 
 ![Desktop with a blue wallpaper, blue accent colors and Suicune as the logo](assets/desktop-blue.jpg)
@@ -26,6 +30,7 @@ This repository only contains what you can see. Keybinds, monitor setup, input s
 | --- | --- | --- |
 | Windows | [Hyprland](https://hypr.land) | Gaps, borders, rounding, shadow, blur, animations |
 | Bar and panels | [Noctalia](https://github.com/noctalia-dev/noctalia) v5 | Floating bar, glass panels, launcher, color generation |
+| Wallpaper | [skwd-wall](https://github.com/liixini/skwd-wall) v2 | Picker without bars and labels, one profile for images and one for videos |
 | Terminal | [kitty](https://sw.kovidgoyal.net/kitty/) | Font, transparency, tabs, fallback colors |
 | System info | [fastfetch](https://github.com/fastfetch-cli/fastfetch) | Layout, logo from a Pokemon sprite |
 | Prompt | bash | Two pills with user and path |
@@ -46,6 +51,8 @@ chromakaze
 │   │       ├── colors.lua      fallback palette
 │   │       └── env.lua         cursor size, Qt theming
 │   ├── noctalia/config.toml    bar, panels, color generation
+│   ├── skwd-wall-v2/
+│   │   └── config.json         wallpaper folders, picker
 │   ├── kitty/
 │   │   ├── kitty.conf          font, transparency, tabs
 │   │   └── colors.conf         fallback palette
@@ -53,7 +60,8 @@ chromakaze
 ├── bin/                        goes to ~/.local/bin
 │   ├── hypr-deco               starts and stops the terminal art
 │   ├── hypr-deco-matrix-colors colors for the matrix rain
-│   └── pokefetch               changes the fastfetch logo
+│   ├── pokefetch               changes the fastfetch logo
+│   └── wallpaper-picker        opens the picker with images or videos
 ├── shell/prompt.bash           bash prompt
 └── assets/                     screenshots and video
 ```
@@ -77,7 +85,9 @@ grep -rn "\[ARCH\]" config shell
 
 Hyprland has to use its Lua config (`hyprland.lua`). An old `hyprland.conf` cannot load these files.
 
-Tested with Hyprland 0.57.2, Noctalia 5.6.0, kitty 0.51.1 and fastfetch 2.72.0.
+Tested with Hyprland 0.57.2, Noctalia 5.6.0, skwd-wall 1.0.0-beta.29, kitty 0.51.1 and fastfetch 2.72.0.
+
+skwd-wall v2 is still a beta. It runs well here, but option names can change with an update.
 
 ## Install
 
@@ -86,17 +96,16 @@ Tested with Hyprland 0.57.2, Noctalia 5.6.0, kitty 0.51.1 and fastfetch 2.72.0.
 **Arch Linux**, with `yay` as the AUR helper:
 
 ```bash
-sudo pacman -S --needed hyprland kitty fastfetch git python
-yay -S --needed noctalia-git maple-mono-nf-cn ttf-lexend-fonts-git
+sudo pacman -S --needed hyprland kitty fastfetch git python jq
+yay -S --needed noctalia-git skwd-wall-v2-bin maple-mono-nf-cn ttf-lexend-fonts-git
 ```
 
-**Other distros:** install Hyprland, kitty, fastfetch, git and Python 3 from your package manager, then follow the [Noctalia install guide](https://docs.noctalia.dev/noctalia/getting-started/installation/). The fonts are [Maple Mono NF CN](https://github.com/subframe7536/maple-font) for the terminal and [Lexend](https://www.lexend.com) for the bar.
+**Other distros:** install Hyprland, kitty, fastfetch, git, jq and Python 3 from your package manager, then follow the [Noctalia install guide](https://docs.noctalia.dev/noctalia/getting-started/installation/) and the [skwd-wall install guide](https://github.com/liixini/skwd-wall#installation). The fonts are [Maple Mono NF CN](https://github.com/subframe7536/maple-font) for the terminal and [Lexend](https://www.lexend.com) for the bar.
 
 Optional, everything else works without them:
 
 | For | Arch packages |
 | --- | --- |
-| Video wallpapers | `mpvpaper` (AUR), `mpv`, `socat` |
 | Terminal art | `neo-matrix`, `csakura`, `lavat`, `tty-clock` (all AUR) |
 | Dolphin in wallpaper colors | `dolphin`, `plasma-integration`, `breeze` |
 
@@ -125,15 +134,40 @@ hl.on("hyprland.start", function()
     -- Optional: terminal art on workspace 3
     hl.exec_cmd(os.getenv("HOME") .. "/.local/bin/hypr-deco start")
 end)
+
+-- Wallpaper: images, videos, random image
+local picker = os.getenv("HOME") .. "/.local/bin/wallpaper-picker "
+hl.bind("SUPER + W",         hl.dsp.exec_cmd(picker .. "images"))
+hl.bind("SUPER + ALT + W",   hl.dsp.exec_cmd(picker .. "videos"))
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("skwd-helm random --type static"))
 ```
 
-Noctalia replaces your bar, notification daemon and wallpaper tool. If you start something like waybar, mako or hyprpaper, remove it from your autostart.
+The keys are only a suggestion, use whatever is free in your config.
+
+Create the two wallpaper folders and start the wallpaper service. It also brings your wallpaper back after a reboot:
+
+```bash
+mkdir -p ~/Pictures/wallpapers ~/Pictures/Live-Wallpapers
+systemctl --user enable --now skwd-walld.service
+```
+
+Noctalia replaces your bar and notification daemon, skwd-wall your wallpaper tool. If you start something like waybar, mako, hyprpaper or mpvpaper, remove it from your autostart.
 
 Log out and back in.
 
 ### 4. Choose a wallpaper
 
-Put some images into `~/Pictures/wallpapers`. Then click the `>_` icon in the bar and pick one. Wallpapers are not part of this repository, because they belong to their artists.
+Put images into `~/Pictures/wallpapers` and videos into `~/Pictures/Live-Wallpapers`. Wallpapers are not part of this repository, because they belong to their artists.
+
+| Key | What it does |
+| --- | --- |
+| `SUPER + W` | Pick an image. The same key closes the picker |
+| `SUPER + ALT + W` | Pick a video |
+| `SUPER + SHIFT + W` | Random image |
+
+The `>_` icon in the bar does the same: left click for images, right click for videos.
+
+The filter bar of skwd-wall is hidden. `Shift + Up` inside the picker shows it, with search, color filters and all settings. If the picker only says "loading", run `systemctl --user restart skwd-walld`.
 
 On its first start, Noctalia greets you with a short setup dialog and downloads its plugins. It also adds two lines to the end of your `hyprland.lua`. They load the generated border colors, so leave them there.
 
@@ -159,13 +193,13 @@ git clone https://gitlab.com/phoneybadger/pokemon-colorscripts.git ~/.local/shar
 ## How the colors work
 
 ```text
-wallpaper ──> Noctalia ──> palette ──┬──> Hyprland borders
+skwd-wall ──> Noctalia ──> palette ──┬──> Hyprland borders
                                      ├──> kitty, btop, GTK and Qt apps
                                      ├──> Discord, Neovim, Steam, rofi
                                      └──> hypr-deco (matrix rain)
 ```
 
-Noctalia generates a palette from the wallpaper and writes it into the config of each program. Until that has happened, Hyprland and kitty use [Catppuccin Mocha](https://github.com/catppuccin/catppuccin). With video wallpapers, the palette comes from a still frame of the video.
+skwd-wall sets the wallpaper and asks Noctalia for a palette. Noctalia writes it into the config of each program. Until that has happened, Hyprland and kitty use [Catppuccin Mocha](https://github.com/catppuccin/catppuccin). With video wallpapers, the palette comes from a still frame of the video.
 
 Which programs are colored is set under `[theme.templates]` in `config/noctalia/config.toml`.
 
@@ -177,6 +211,8 @@ Which programs are colored is set under `[theme.templates]` in `config/noctalia/
 | Make the terminal less transparent | `background_opacity` in `kitty/kitty.conf` |
 | Use smaller gaps or square corners | `gaps_in`, `gaps_out`, `rounding` in `hypr/rice/look.lua` |
 | Reduce the GPU load | `passes` or `enabled` under `blur` in `hypr/rice/look.lua` |
+| Use other wallpaper folders | `paths` and `profiles` in `skwd-wall-v2/config.json` |
+| Show the picker's filter bar all the time | `filterBarVisibility` in `skwd-wall-v2/config.json`, set it to `always` |
 | Move or remove widgets in the bar | `start`, `center`, `end` in `noctalia/config.toml` |
 | Put the terminal art on another workspace | `workspace` in `hypr/rice/deco.lua` |
 
@@ -184,11 +220,12 @@ A change in the Noctalia config does nothing? Settings from the GUI are stored i
 
 ## Remove it
 
-Delete `require("rice")` and the autostart lines from your `hyprland.lua`, then rename your backups back, for example `kitty.conf.~1~` to `kitty.conf`.
+Stop the wallpaper service with `systemctl --user disable --now skwd-walld.service`. Delete `require("rice")`, the autostart lines and the wallpaper keys from your `hyprland.lua`, then rename your backups back, for example `kitty.conf.~1~` to `kitty.conf`.
 
 ## Credits
 
 - [noclueatthis](https://github.com/noclueatthis/niri-noctalia-dotfiles) for the idea of the floating bar with pills, the choice of fonts and the glass look, which I rebuilt for Hyprland
+- [skwd-wall](https://github.com/liixini/skwd-wall) by liixini for the wallpaper picker
 - [Hyprland](https://github.com/hyprwm/Hyprland) for the animation curves from the example config
 - [Catppuccin](https://github.com/catppuccin/catppuccin) for the fallback palette
 - [pokemon-colorscripts](https://gitlab.com/phoneybadger/pokemon-colorscripts) for the sprites, [neo](https://github.com/st3w/neo), [csakura](https://github.com/realstrawhat/csakura), [lavat](https://github.com/AngelJumbo/lavat) and [tty-clock](https://github.com/xorg62/tty-clock) for the terminal art
