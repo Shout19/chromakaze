@@ -22,6 +22,8 @@ Change the wallpaper and the whole desktop changes with it:
 
 The Pokemon does not change by itself. `pokefetch` switches it with one command, see [Extras](#5-extras).
 
+The matching boot menu, login screen and animated lock screen have their own repository: [y2k-bunny](https://github.com/Shout19/y2k-bunny).
+
 ## What is in here
 
 This repository only contains what you can see. Keybinds, monitor setup, input settings and autostart are personal, so they are not included. The Hyprland part is loaded with one line and leaves the rest of your own config as it is.
